@@ -1,4 +1,5 @@
 import { io, Socket } from "socket.io-client";
+import { getCookie } from "@/config-api/cookies";
 import {
   ChatMessage,
   ChatHistoryResponse,
@@ -64,7 +65,7 @@ export const createChatSocket = () => {
     const socketUrl = process.env.NEXT_PUBLIC_API_URL || "/";
 
     socket = io(socketUrl, {
-      auth: { token },
+      auth: (callback) => callback({ token: getCookie("accessToken") || token }),
       transports: ["websocket"],
     });
 
@@ -72,14 +73,14 @@ export const createChatSocket = () => {
   };
 
   const joinRoom = (roomId: string) => {
-    if (!socket || !socket.connected) return;
-
-    if (currentRoom && currentRoom !== roomId) {
-      leaveRoom(currentRoom);
+    const previousRoom = currentRoom;
+    currentRoom = roomId;
+    if (!socket?.connected) return;
+    if (previousRoom && previousRoom !== roomId) {
+      socket.emit("chat:leave", { roomId: previousRoom });
     }
 
     socket.emit("chat:join", { roomId });
-    currentRoom = roomId;
     callbacks.onConnect?.(roomId);
   };
 

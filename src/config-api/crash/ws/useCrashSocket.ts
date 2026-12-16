@@ -20,11 +20,6 @@ export function useCrashSocket() {
     socketRef.current = socket;
 
     socket.connect({
-      onConnect: () => {
-        if (currentGame?.gameId) {
-          socket.subscribeToGame(currentGame.gameId);
-        }
-      },
       onTick: (data: GameTickEvent) => {
         setMultiplier(data.multiplier);
         setElapsed(data.elapsed);
@@ -42,8 +37,9 @@ export function useCrashSocket() {
   }, [refetchCurrentGame]);
 
   useEffect(() => {
-    if (currentGame?.gameId && socketRef.current?.isConnected()) {
-      socketRef.current.subscribeToGame(currentGame.gameId);
+    if (currentGame?.gameId) {
+      setElapsed(0);
+      socketRef.current?.subscribeToGame(currentGame.gameId);
       setMultiplier(1.0);
       setCrashPoint(null);
     }

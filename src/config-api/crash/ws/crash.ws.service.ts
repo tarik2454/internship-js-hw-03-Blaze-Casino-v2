@@ -20,7 +20,7 @@ export const createCrashSocket = () => {
 
   const connect = (initialCallbacks: CrashSocketCallbacks) => {
     if (typeof window === "undefined") return;
-    if (socket?.connected) return;
+    if (socket) return;
 
     callbacks = initialCallbacks;
     const socketUrl = process.env.NEXT_PUBLIC_API_URL || "/";
@@ -55,9 +55,8 @@ export const createCrashSocket = () => {
   };
 
   const subscribeToGame = (gameId: string) => {
-    if (!socket?.connected) return;
-
     currentGameId = gameId;
+    if (!socket?.connected) return;
     socket.emit(CRASH_SOCKET.EVENTS.SUBSCRIBE_GAME, {
       gameId,
     } as SubscribeGamePayload);

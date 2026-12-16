@@ -56,7 +56,13 @@ export function useChat() {
     socketService.connect(token, roomRef.current, {
       onHistory: (data: ChatHistoryResponse) => {
         if (data.roomId === roomRef.current) {
-          setMessages(data.messages);
+          setMessages((liveMessages) => {
+            const historyIds = new Set(data.messages.map((message) => message._id));
+            const receivedWhileLoading = liveMessages.filter(
+              (message) => message.roomId === data.roomId && !historyIds.has(message._id),
+            );
+            return [...data.messages, ...receivedWhileLoading];
+          });
         }
       },
       onMessage: (msg: ChatMessage) => {
@@ -107,7 +113,7 @@ export function useChat() {
 
   useEffect(() => {
     const socketService = socketServiceRef.current;
-    if (!socketService || !socketService.isConnected()) return;
+    if (!socketService) return;
 
     const currentRoom = socketService.getCurrentRoom();
     if (currentRoom !== room) {
